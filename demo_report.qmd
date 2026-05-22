@@ -1,0 +1,73 @@
+---
+title: "R + VS Code Research Demo"
+author: "Jesús Rabanal"
+format: html
+---
+
+# Overview
+
+This short report demonstrates a compact R workflow in VS Code.
+
+The goal is to show that a researcher can use VS Code for:
+
+- interactive R coding
+- plots
+- data analysis
+- reproducible reports
+- Git-based project sharing
+
+# Load packages
+
+```{r}
+library(tidyverse)
+library(here)
+library(broom)
+```
+
+# Load data
+
+Run `R/01_demo_analysis.R` first to generate the demo data.
+
+```{r}
+demo_data <- read_csv(here("data", "demo_experiment_data.csv"))
+glimpse(demo_data)
+```
+
+# Summary
+
+```{r}
+demo_data |>
+  group_by(condition) |>
+  summarise(
+    n = n(),
+    mean_rt = mean(reaction_time_ms),
+    sd_rt = sd(reaction_time_ms),
+    mean_accuracy = mean(accuracy),
+    .groups = "drop"
+  )
+```
+
+# Plot
+
+```{r}
+demo_data |>
+  group_by(condition, participant) |>
+  summarise(mean_rt = mean(reaction_time_ms), .groups = "drop") |>
+  ggplot(aes(x = condition, y = mean_rt)) +
+  geom_boxplot(width = 0.55, outlier.alpha = 0.3) +
+  geom_jitter(width = 0.08, alpha = 0.6) +
+  labs(
+    title = "Reaction times by condition",
+    x = "Condition",
+    y = "Mean reaction time (ms)"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+# Model
+
+```{r}
+rt_model <- lm(reaction_time_ms ~ condition, data = demo_data)
+summary(rt_model)
+tidy(rt_model)
+```

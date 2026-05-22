@@ -1,0 +1,16 @@
+.Rhistory
+.RData
+.Ruserdata
+.httr-oauth
+.DS_Store
+
+# RStudio files, even though this repo avoids RStudio
+.Rproj.user/
+
+# Rendered documents
+*.html
+*.pdf
+
+# Large or temporary data
+data/raw/
+data/tmp/
